@@ -20,10 +20,12 @@ labs/lab10-ion-chromatography/
   data.js                               every recorded value (single source of truth; null = PENDING)
   lab10.js                              Table 10.4, least-squares fit, [X_U], %Er, SVG plot
   files/Lab10_StdAddition_Calibration_U6.xlsx   Excel work-up: enter 4 peak areas -> X, Y, fit, R^2, [X_U], %Er, chart with trendline
-  files/Lab_10_Worksheet_v3.0_BLANK.docx        blank worksheet (published)
+  files/Lab_10_Manual_v3.1.pdf                  Lab 10 manual
+  files/Lab_10_Worksheet_v3.0_BLANK.docx        blank worksheet
+  files/Lab_10_Worksheet_FILLED_U6.docx         filled worksheet (parts 1–3, slots)
 assets/vendor/docx-preview, jszip, sheetjs      viewer libraries (Apache-2.0 / MIT / Apache-2.0)
-serve.py                                local helper server (http://localhost:8181) so the viewer can read .docx/.xlsx and private/
-private/                                GIT-IGNORED: Lab 10 manual, filled worksheet
+serve.py                                local helper server (http://localhost:8181) so the viewer can read .docx/.xlsx
+private/                                git-ignored scratch folder (currently empty)
 ```
 
 ## Viewing documents
@@ -35,10 +37,6 @@ Every document card has **View** (opens `viewer.html` in the browser, no downloa
 - .xlsx: cell values as last saved, one tab per sheet. Formulas are not recalculated and charts are not drawn.
 
 Browsers block pages opened from disk (`file://`) from reading local files, so for .docx/.xlsx from your local copy run `python serve.py` and use http://localhost:8181.
-
-## Course material kept local
-
-The Lab 10 manual prohibits posting it on external sites, so the manual and the filled worksheet live in `private/`, which `.gitignore` keeps out of the repo. On GitHub Pages their cards show **not on this site**; from your local copy (`python serve.py`) they view and download normally. The blank worksheet is published in `files/`.
 
 ## Week 2: entering the IC printout values
 
