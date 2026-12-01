@@ -15,15 +15,30 @@ assets/vendor/fonts/                    Orbitron + Share Tech Mono (SIL OFL), se
 assets/vendor/katex/                    KaTeX + auto-render (MIT), for the equations
 labs/lab10-ion-chromatography/
   index.html                            Documents · Week 1 / Week 2 flow charts · Metrics · Calibration · Deviations
+  viewer.html                           in-browser document viewer: ?d=manual|blank|filled|xlsx (PDF, .docx, .xlsx)
+  docs.js                               document registry (name, path, type, public/local) for the page and the viewer
   data.js                               every recorded value (single source of truth; null = PENDING)
   lab10.js                              Table 10.4, least-squares fit, [X_U], %Er, SVG plot
   files/Lab10_StdAddition_Calibration_U6.xlsx   Excel work-up: enter 4 peak areas -> X, Y, fit, R^2, [X_U], %Er, chart with trendline
-private/                                GIT-IGNORED: Lab 10 manual, blank worksheet, filled worksheet
+  files/Lab_10_Worksheet_v3.0_BLANK.docx        blank worksheet (published)
+assets/vendor/docx-preview, jszip, sheetjs      viewer libraries (Apache-2.0 / MIT / Apache-2.0)
+serve.py                                local helper server (http://localhost:8181) so the viewer can read .docx/.xlsx and private/
+private/                                GIT-IGNORED: Lab 10 manual, filled worksheet
 ```
 
-## Course material stays local
+## Viewing documents
 
-The Lab 10 manual prohibits posting it on external sites, so the manual and the worksheets live in `private/`, which `.gitignore` keeps out of the repo. The Documents links work from your local copy; on GitHub Pages those three links return 404.
+Every document card has **View** (opens `viewer.html` in the browser, no download) and **Download**.
+
+- PDF: the browser's own PDF viewer. Works everywhere, including `file://`.
+- .docx: rendered in the page by docx-preview (Word equations included). Layout is close to Word, not exact.
+- .xlsx: cell values as last saved, one tab per sheet. Formulas are not recalculated and charts are not drawn.
+
+Browsers block pages opened from disk (`file://`) from reading local files, so for .docx/.xlsx from your local copy run `python serve.py` and use http://localhost:8181.
+
+## Course material kept local
+
+The Lab 10 manual prohibits posting it on external sites, so the manual and the filled worksheet live in `private/`, which `.gitignore` keeps out of the repo. On GitHub Pages their cards show **not on this site**; from your local copy (`python serve.py`) they view and download normally. The blank worksheet is published in `files/`.
 
 ## Week 2: entering the IC printout values
 

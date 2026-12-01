@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 10 · Document viewer · CHEM 181</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="../../assets/css/labs.css">
+  <style>
+    .vbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 18px 0 12px; }
+    .vtab { font-family: var(--mono); font-size: 13px; padding: 7px 12px; border: 1px solid var(--line); background: #fff; color: var(--ink-2); text-decoration: none; }
+    .vtab[aria-current="page"] { border-color: var(--yel); background: color-mix(in srgb, var(--yel) 30%, white); color: var(--ink); }
+    .vtab:hover, .vtab:focus-visible { border-color: var(--yel); outline: none; }
+    .vtab .st { margin-left: 6px; font-size: 10.5px; padding: 0 5px; }
+    .vhead { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .vhead h1 { margin: 0; font-family: var(--display); font-weight: 900; font-size: 22px; letter-spacing: .06em; text-transform: uppercase; }
+    .vstat { font-family: var(--mono); font-size: 13px; color: var(--ink-2); display: flex; align-items: center; gap: 10px; }
+    .vstat progress { width: 180px; height: 10px; accent-color: #d9b400; }
+    #stage { background: #e9e9e2; border: 1px solid var(--line); min-height: 70vh; }
+    #stage iframe { width: 100%; height: 84vh; border: 0; display: block; background: #fff; }
+    #stage .docx-wrapper { background: #e9e9e2 !important; padding: 20px 0 !important; }
+    #stage .sheet-tabs { display: flex; gap: 6px; padding: 10px 12px 0; background: #fff; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+    #stage .sheet-tabs button { font-family: var(--mono); font-size: 13px; border: 1px solid var(--line); border-bottom: 0; background: #f6f6ef; padding: 6px 12px; cursor: pointer; }
+    #stage .sheet-tabs button[aria-selected="true"] { background: #fff; border-color: #d9b400; }
+    #stage .sheet { overflow: auto; background: #fff; padding: 12px; max-height: 84vh; }
+    #stage .sheet table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 13px; }
+    #stage .sheet td { border: 1px solid #d8d8d0; padding: 4px 8px; white-space: nowrap; }
+    .msg { padding: 40px 28px; font-size: 15px; background: #fff; }
+    .msg h2 { margin: 0 0 8px; font-family: var(--display); font-size: 17px; letter-spacing: .06em; text-transform: uppercase; color: var(--ares-ink); }
+    .msg code { background: #f4f4ec; padding: 1px 5px; }
+  </style>
+</head>
+<body>
+  <nav class="topnav" aria-label="Site">
+    <div class="wrap topnav-row">
+      <a class="home-btn" href="../../index.html"><span aria-hidden="true">⌂</span> Home</a>
+      <span class="topnav-links"><a href="index.html">← Lab 10</a><a href="index.html#docs">Documents</a></span>
+    </div>
+  </nav>
+  <main class="wrap">
+    <div class="vbar" id="tabs" role="navigation" aria-label="Documents"></div>
+    <div class="vhead">
+      <h1 id="title">Viewer</h1>
+      <div class="vstat"><span id="status" aria-live="polite">idle</span><progress id="prog" max="100" value="0"></progress>
+        <a class="btn" id="dl" href="#" download>Download ⤓</a><a class="btn" id="raw" href="#" target="_blank" rel="noopener">Open file ↗</a></div>
+    </div>
+    <div id="stage"></div>
+    <p class="note" id="foot"></p>
+  </main>
+
+  <script src="docs.js"></script>
+  <script src="../../assets/vendor/jszip/jszip.min.js"></script>
+  <script src="../../assets/vendor/docx-preview/docx-preview.min.js"></script>
+  <script src="../../assets/vendor/sheetjs/xlsx.mini.min.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    const DOCS = window.LAB10_DOCS || [];
+    const q = new URLSearchParams(location.search);
+    const doc = DOCS.find(d => d.key === q.get("d")) || DOCS[0];
+    const $ = id => document.getElementById(id);
+    const stage = $("stage"), st = $("status"), pr = $("prog");
+    const isFile = location.protocol === "file:";
+    const status = (t, pct) => { st.textContent = t; if (pct !== undefined) pr.value = pct; };
+
+    $("tabs").innerHTML = DOCS.map(d => `<a class="vtab" href="?d=${d.key}" ${d === doc ? 'aria-current="page"' : ""}>${d.name}` +
+      `<span class="st ${d.vis === "public" ? "ok" : "local"}">${d.vis === "public" ? "pub" : "local"}</span></a>`).join("");
+    if (!doc) { stage.innerHTML = '<div class="msg"><h2>No documents</h2>docs.js did not load.</div>'; return; }
+    document.title = doc.name + " · Lab 10 viewer";
+    $("title").textContent = doc.name;
+    $("dl").href = doc.path; $("dl").setAttribute("download", doc.path.split("/").pop());
+    $("raw").href = doc.path;
+
+    const missing = () => {
+      status("not available", 0);
+      stage.innerHTML = `<div class="msg"><h2>Not on this site</h2>
+        <p><b>${doc.name}</b> is a <b>local-only</b> file: it lives in <code>private/</code>, which is git-ignored and so not published to GitHub Pages.</p>
+        <p>To view it, open your local copy through the helper server: <code>python serve.py</code> in the repo folder, then this same page at <code>http://localhost:8181/labs/lab10-ion-chromatography/viewer.html?d=${doc.key}</code>.</p></div>`;
+    };
+    const fileProto = () => {
+      status("needs a local server", 0);
+      stage.innerHTML = `<div class="msg"><h2>Opened from file://</h2>
+        <p>Browsers block pages opened straight from disk from reading local files, so .docx and .xlsx can't render here. PDFs still work.</p>
+        <p>Run <code>python serve.py</code> in the repo folder and open <code>http://localhost:8181/labs/lab10-ion-chromatography/viewer.html?d=${doc.key}</code>, or use <b>Download</b>.</p></div>`;
+    };
+
+    // fetch with byte-level progress
+    async function getBytes(url) {
+      const r = await fetch(url, { cache: "no-cache" });
+      if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+      const total = +r.headers.get("Content-Length") || 0;
+      if (!r.body || !r.body.getReader) return await r.arrayBuffer();
+      const rd = r.body.getReader(), parts = []; let got = 0;
+      for (;;) {
+        const { done, value } = await rd.read(); if (done) break;
+        parts.push(value); got += value.length;
+        status(`fetching ${(got / 1024).toFixed(0)}${total ? " / " + (total / 1024).toFixed(0) : ""} KB`, total ? Math.round(got / total * 70) : 35);
+      }
+      const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+      return buf.buffer;
+    }
+
+    // docx-preview emits MathML that browsers mis-draw: token elements (<mn>, <ms>) wrapping other
+    // elements, which drops e.g. the minus in 10^{-3}. Rewrite: token-with-children -> <mrow>, leaf <ms> -> <mtext>.
+    function fixMath(root) {
+      const NS = "http://www.w3.org/1998/Math/MathML";
+      const swap = (el, tag) => {
+        const n = document.createElementNS(NS, tag);
+        for (const a of el.attributes) n.setAttribute(a.name, a.value);
+        while (el.firstChild) n.appendChild(el.firstChild);
+        el.replaceWith(n); return n;
+      };
+      let k = 0;
+      root.querySelectorAll("math").forEach(m => {
+        // deepest first so parents see already-fixed children
+        [...m.querySelectorAll("mn, mi, mo, ms, mtext")].reverse().forEach(el => {
+          if (el.children.length) { swap(el, "mrow"); k++; }
+          else if (el.localName === "ms") { swap(el, "mtext"); k++; }
+        });
+      });
+      return k;
+    }
+
+    async function exists(url) {
+      if (isFile) return true;
+      try { const r = await fetch(url, { method: "HEAD", cache: "no-cache" }); return r.ok; } catch (e) { return false; }
+    }
+
+    async function run() {
+      status("checking…", 5);
+      if (!(await exists(doc.path))) return missing();
+
+      if (doc.type === "pdf") {
+        status("loading PDF…", 60);
+        stage.innerHTML = `<iframe title="${doc.name}" src="${doc.path}#view=FitH"></iframe>`;
+        stage.querySelector("iframe").addEventListener("load", () => status("ready", 100));
+        $("foot").textContent = "PDF shown with the browser's built-in viewer.";
+        return;
+      }
+      if (isFile) return fileProto();
+
+      let buf;
+      try { buf = await getBytes(doc.path); }
+      catch (e) { return e.status === 404 ? missing() : (status("error: " + e.message, 0), stage.innerHTML = `<div class="msg"><h2>Load failed</h2>${e.message}</div>`); }
+
+      if (doc.type === "docx") {
+        status("rendering .docx…", 80);
+        stage.innerHTML = "";
+        try {
+          await window.docx.renderAsync(buf, stage, null, { inWrapper: true, ignoreLastRenderedPageBreak: true, experimental: true, renderHeaders: true, renderFooters: true });
+          status("fixing equations…", 92);
+          fixMath(stage);
+          status("ready", 100);
+          $("foot").textContent = "Rendered in the browser by docx-preview. Layout is close to Word but not exact; Download for the original.";
+        } catch (e) { status("render error", 0); stage.innerHTML = `<div class="msg"><h2>Render failed</h2>${e.message}. Use Download.</div>`; }
+        return;
+      }
+      if (doc.type === "xlsx") {
+        status("parsing .xlsx…", 80);
+        const wb = XLSX.read(buf, { type: "array", cellStyles: false });
+        const tabs = wb.SheetNames.map((n, i) => `<button role="tab" aria-selected="${i === 0}" data-i="${i}">${n}</button>`).join("");
+        stage.innerHTML = `<div class="sheet-tabs" role="tablist">${tabs}</div><div class="sheet" id="sheet"></div>`;
+        const show = i => {
+          $("sheet").innerHTML = XLSX.utils.sheet_to_html(wb.Sheets[wb.SheetNames[i]], { header: "", footer: "" });
+          stage.querySelectorAll(".sheet-tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.i == i));
+        };
+        stage.querySelector(".sheet-tabs").addEventListener("click", e => { if (e.target.dataset.i) show(+e.target.dataset.i); });
+        show(0); status("ready", 100);
+        $("foot").textContent = "Cell values shown as last saved (formulas are not recalculated here, and charts are not drawn). Download to work in Excel.";
+      }
+    }
+    run();
+  })();
+  </script>
+</body>
+</html>

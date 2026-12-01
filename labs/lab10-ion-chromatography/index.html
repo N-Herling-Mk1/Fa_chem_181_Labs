@@ -42,33 +42,8 @@
     <!-- 01 DOCUMENTS -->
     <section id="docs">
       <div class="sec-head"><span class="idx">01</span><h2>Documents</h2>
-        <p>Course-issued files sit in <code>private/</code> (git-ignored): they open from your local copy only. The calibration workbook is your own work and is published.</p></div>
-      <div class="docs">
-        <div class="panel doc">
-          <span class="st local">local only</span>
-          <span class="name">Lab 10 Manual v3.1</span>
-          <span class="file">private/Lab_10_Manual_v3.1.pdf</span>
-          <div class="acts"><a class="btn" href="../../private/Lab_10_Manual_v3.1.pdf" target="_blank" rel="noopener">Open PDF ↗</a></div>
-        </div>
-        <div class="panel doc">
-          <span class="st local">local only</span>
-          <span class="name">Worksheet v3.0 · blank</span>
-          <span class="file">private/Lab_10_Worksheet_v3.0_BLANK.docx</span>
-          <div class="acts"><a class="btn" href="../../private/Lab_10_Worksheet_v3.0_BLANK.docx" download>Download .docx ⤓</a></div>
-        </div>
-        <div class="panel doc">
-          <span class="st local">local only</span>
-          <span class="name">Worksheet · filled (parts 1–3, slots)</span>
-          <span class="file">private/Lab_10_Worksheet_FILLED_U6.docx</span>
-          <div class="acts"><a class="btn" href="../../private/Lab_10_Worksheet_FILLED_U6.docx" download>Download .docx ⤓</a></div>
-        </div>
-        <div class="panel doc">
-          <span class="st ok">published</span>
-          <span class="name">Calibration workbook (Excel)</span>
-          <span class="file">files/Lab10_StdAddition_Calibration_U6.xlsx</span>
-          <div class="acts"><a class="btn" href="files/Lab10_StdAddition_Calibration_U6.xlsx" download>Download .xlsx ⤓</a></div>
-        </div>
-      </div>
+        <p><b>View</b> opens a document in the browser viewer; <b>Download</b> saves it. Files marked <span class="st local">local only</span> are in <code>private/</code> (git-ignored), so they open only from your local copy (run <code>python serve.py</code>).</p></div>
+      <div class="docs" id="docs-grid"></div>
       <p class="note">The workbook takes the four peak areas (yellow cells) and computes X, Y, slope, intercept, $R^2$, $[X_U]$ and $\%E_r$, with a scatter plot and a linear trendline showing the equation and $R^2$ (worksheet part 6).</p>
     </section>
 
@@ -177,6 +152,7 @@
 
   <script src="../../assets/js/labs.js"></script>
   <script src="data.js"></script>
+  <script src="docs.js"></script>
   <script src="../../assets/vendor/katex/katex.min.js"></script>
   <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
   <script src="lab10.js"></script>

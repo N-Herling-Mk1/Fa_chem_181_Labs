@@ -9,6 +9,26 @@
   if (!D) { ro.textContent = "ERROR: data.js did not load (window.LAB_DATA.lab10 missing)"; return; }
   $("repo-link").href = "https://github.com/" + (window.REPO || "");
 
+  // ---------- documents (from docs.js) ----------
+  const DOCS = window.LAB10_DOCS || [];
+  $("docs-grid").innerHTML = DOCS.map(d => {
+    const file = d.path.split("/").pop();
+    const tag = d.vis === "public" ? '<span class="st ok">published</span>' : '<span class="st local">local only</span>';
+    return `<div class="panel doc">${tag}<span class="name">${d.name}</span><span class="file">${d.path.replace("../../", "")}</span>
+      <div class="acts"><a class="btn" href="viewer.html?d=${d.key}">View ◉</a><a class="btn" href="${d.path}" download="${file}">Download ⤓</a></div></div>`;
+  }).join("") || '<p class="note warn">docs.js did not load.</p>';
+  // On a served site (GitHub Pages), local-only files are absent: say so instead of offering a dead Download.
+  if (location.protocol !== "file:") {
+    [...$("docs-grid").children].forEach((card, i) => {
+      const d = DOCS[i]; if (!d || d.vis === "public") return;
+      fetch(d.path, { method: "HEAD", cache: "no-cache" }).then(r => r.ok).catch(() => false).then(ok => {
+        if (ok) return;
+        card.querySelector(".acts").innerHTML = '<span class="st pend">not on this site</span>';
+        card.insertAdjacentHTML("beforeend", '<span class="file">open from your local copy: <code>python serve.py</code></span>');
+      });
+    });
+  }
+
   const LS_KEY = "chem181.lab10.printout.v1";
   const fmt = (v, d) => (v === null || v === undefined || Number.isNaN(v)) ? "—" : Number(v).toFixed(d);
   const num = s => { if (s === "" || s === null || s === undefined) return null; const v = Number(String(s).trim()); return Number.isFinite(v) ? v : null; };
