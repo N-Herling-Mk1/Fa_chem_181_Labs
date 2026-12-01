@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 10 · Ion Chromatography & Standard Addition · CHEM 181</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
+  <link rel="icon" href="../../assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../../assets/css/labs.css">
+</head>
+<body id="top">
+  <nav class="topnav" aria-label="Site">
+    <div class="wrap topnav-row">
+      <a class="home-btn" href="../../index.html"><span aria-hidden="true">⌂</span> Home</a>
+      <span class="topnav-links">
+        <a href="#docs">Documents</a>
+        <a href="#flow">Flow charts</a>
+        <a href="#metrics">Metrics</a>
+        <a href="#cal">Calibration</a>
+        <a href="#dev">Deviations</a>
+      </span>
+      <a class="topnav-repo" id="repo-link" href="#" target="_blank" rel="noopener">Repo ↗</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <img class="emblem" src="../../assets/img/icon-512.png" alt="" width="124" height="124">
+      <div>
+        <p class="kicker">CHEM 181 // Lab 10 // Unknown #6</p>
+        <h1>Ion Chromatography &amp; Standard Addition</h1>
+        <p class="lede">Fluoride in an aqueous unknown by ion chromatography, calibrated by constant-volume standard addition. Week 1: make the NaF stock and 5 ppm standard, build the U/S1/S2/S3 set, filter, and load the autosampler. Week 2: work up the four chromatograms into a calibration curve and read $[X_U]$ off the x-intercept.</p>
+        <p class="readout" id="readout" aria-live="polite">Loading data…</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- 01 DOCUMENTS -->
+    <section id="docs">
+      <div class="sec-head"><span class="idx">01</span><h2>Documents</h2>
+        <p>Course-issued files sit in <code>private/</code> (git-ignored): they open from your local copy only. The calibration workbook is your own work and is published.</p></div>
+      <div class="docs">
+        <div class="panel doc">
+          <span class="st local">local only</span>
+          <span class="name">Lab 10 Manual v3.1</span>
+          <span class="file">private/Lab_10_Manual_v3.1.pdf</span>
+          <div class="acts"><a class="btn" href="../../private/Lab_10_Manual_v3.1.pdf" target="_blank" rel="noopener">Open PDF ↗</a></div>
+        </div>
+        <div class="panel doc">
+          <span class="st local">local only</span>
+          <span class="name">Worksheet v3.0 · blank</span>
+          <span class="file">private/Lab_10_Worksheet_v3.0_BLANK.docx</span>
+          <div class="acts"><a class="btn" href="../../private/Lab_10_Worksheet_v3.0_BLANK.docx" download>Download .docx ⤓</a></div>
+        </div>
+        <div class="panel doc">
+          <span class="st local">local only</span>
+          <span class="name">Worksheet · filled (parts 1–3, slots)</span>
+          <span class="file">private/Lab_10_Worksheet_FILLED_U6.docx</span>
+          <div class="acts"><a class="btn" href="../../private/Lab_10_Worksheet_FILLED_U6.docx" download>Download .docx ⤓</a></div>
+        </div>
+        <div class="panel doc">
+          <span class="st ok">published</span>
+          <span class="name">Calibration workbook (Excel)</span>
+          <span class="file">files/Lab10_StdAddition_Calibration_U6.xlsx</span>
+          <div class="acts"><a class="btn" href="files/Lab10_StdAddition_Calibration_U6.xlsx" download>Download .xlsx ⤓</a></div>
+        </div>
+      </div>
+      <p class="note">The workbook takes the four peak areas (yellow cells) and computes X, Y, slope, intercept, $R^2$, $[X_U]$ and $\%E_r$, with a scatter plot and a linear trendline showing the equation and $R^2$ (worksheet part 6).</p>
+    </section>
+
+    <!-- 02 FLOW CHARTS -->
+    <section id="flow">
+      <div class="sec-head"><span class="idx">02</span><h2>Flow charts</h2>
+        <p>Highlighted values are what the group recorded. Red nodes mark a departure from the manual.</p></div>
+      <div class="flows">
+        <div class="flow" data-accent="cyan">
+          <h3>Week 1 · Bench</h3>
+          <div class="node"><div class="step">Pre-lab · Worksheet part 1</div><div class="what">Target NaF mass</div>
+            <div class="how">100.0 mL of 500 ppm F⁻ → 0.05000 g F⁻ → mol F⁻ → mol NaF (1:1) → g NaF. Instructor checks it.</div><span class="val" data-v="target"></span></div>
+          <div class="node"><div class="step">Step 2a–b</div><div class="what">Prep NANOpure bottle &amp; glassware</div>
+            <div class="how">Double-rinse the dispenser bottle with NANOpure water. Two 100 mL volumetric flasks; two clean, dry 100 mL beakers.</div></div>
+          <div class="node"><div class="step">Step 2c · Table 10.1</div><div class="what">Weigh NaF → 100.00 mL stock</div>
+            <div class="how">Analytical balance, 4 decimals, then make up to the mark in the volumetric flask.</div><span class="val" data-v="mass"></span> <span class="val" data-v="stock"></span></div>
+          <div class="node"><div class="step">Step 2d–e · Table 10.1</div><div class="what">1:100 dilution → standard [S]</div>
+            <div class="how">1.00 mL stock to 100.00 mL in the second volumetric flask. Pour some into a beaker for pipetting.</div><span class="val" data-v="std"></span></div>
+          <div class="node"><div class="step">Set step 4b</div><div class="what">10.00 mL unknown into each flask</div>
+            <div class="how">Mohr pipette, rinsed sparingly (~3 mL). Flasks labeled U, S1, S2, S3.</div><span class="val">V<sub>U</sub> = 10.00 mL ×4</span></div>
+          <div class="node"><div class="step">Set step 4c–e · Table 10.2</div><div class="what">Spike with standard</div>
+            <div class="how">U: 0 mL · S1: 1.00 mL · S2: 2.00 mL · S3: 4.00 mL of ~5 ppm standard.</div><span class="val">V<sub>S</sub> = 0 / 1.00 / 2.00 / 4.00 mL</span></div>
+          <div class="node deviation"><div class="step">Deviation · Table 10.2</div><div class="what">Dilute to 50 mL (protocol: 25 mL)</div>
+            <div class="how">Planned to double everything, but only the final volume doubled. Each member ends at half concentration. Y scales by $V_T/V_U = 5$ instead of 2.5; $[X_U]$ is unaffected.</div><span class="val">V<sub>T</sub> = 50.00 mL</span></div>
+          <div class="node"><div class="step">Filter step 1</div><div class="what">Syringe filter, 0.45 µm</div>
+            <div class="how">~15 mL into each vial (U, S1–S3), then filter 2 × 5 mL into the "F" vials (≥10 mL each). Each member has its own syringe and filter.</div></div>
+          <div class="node"><div class="step">Filter step 2 · Table 10.2</div><div class="what">Autosampler tubes → cap → seal</div>
+            <div class="how">Rinse each tube with its filtrate, fill, add the injector cap, and press it down slowly with the capping tool. Get position numbers from the instructor.</div><span class="val" data-v="slots"></span></div>
+          <div class="node fork"><div class="step">Overnight · instructor</div><div class="what">IC run</div>
+            <div class="how">Na₂CO₃/NaHCO₃ eluent at 1.5 mL/min → anion-exchange column → suppressor → conductivity detector.</div></div>
+        </div>
+
+        <div class="flow" data-accent="violet">
+          <h3>Week 2 · Data work-up</h3>
+          <div class="node"><div class="step">Collect</div><div class="what">Four chromatogram printouts</div>
+            <div class="how">The instructor hands them out by autosampler position. Match each to its member by slot number.</div><span class="val" data-v="slots"></span></div>
+          <div class="node"><div class="step">Manual p. 8</div><div class="what">Identify the F⁻ peak</div>
+            <div class="how">The only peak whose area rises U → S1 → S2 → S3. Other ions come from the matrix and stay constant.</div></div>
+          <div class="node"><div class="step">Worksheet part 4 · Table 10.3</div><div class="what">Record elution time &amp; peak area</div>
+            <div class="how">One F⁻ elution time (min) and area (µS·min) per member, read from the peak table under each chromatogram.</div><span class="val" data-v="areas"></span></div>
+          <div class="node"><div class="step">Parts 5a–c · Table 10.4</div><div class="what">Transform to relative units</div>
+            <div class="how">$X = [S]\,V_S/V_U$ (ppm) and $Y = I\,V_T/V_U$ (µS·min). Show one worked example each for 5b and 5c.</div><span class="val" data-v="xs"></span></div>
+          <div class="node"><div class="step">Part 6</div><div class="what">Excel scatter + linear trendline</div>
+            <div class="how">Show the equation and $R^2$ on the chart. Paste the chart into the worksheet.</div><span class="val" data-v="fit"></span></div>
+          <div class="node"><div class="step">Part 7</div><div class="what">Interpret $R^2$</div>
+            <div class="how">How linear the response is across the four members, and so how far the extrapolated intercept can be trusted.</div><span class="val" data-v="r2"></span></div>
+          <div class="node"><div class="step">Part 8</div><div class="what">Set $Y = 0$ → $[X_U] = |{-b/m}|$</div>
+            <div class="how">The x-intercept of the fit is $-[X_U]$ (manual p. 11).</div><span class="val" data-v="xu"></span></div>
+          <div class="node"><div class="step">Part 9 · after 1–8</div><div class="what">True value → $\%E_r$</div>
+            <div class="how">Ask the instructor for the true [F⁻] of unknown #6. $\%E_r = (\text{exp} - \text{true})/\text{true} \times 100$.</div><span class="val" data-v="er"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 METRICS -->
+    <section id="metrics" data-accent="green">
+      <div class="sec-head"><span class="idx">03</span><h2>Metrics</h2>
+        <p>Every value taken or recorded. The yellow inputs are for the Week 2 printout values. Entries here are kept in this browser only; copy them into <code>data.js</code> to publish them.</p></div>
+      <div class="grid2">
+        <div class="tbl-wrap"><table class="m" id="t-prep"><caption>Standard preparation (Table 10.1)</caption>
+          <thead><tr><th>Quantity</th><th>Value</th><th>Status</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+        <div class="tbl-wrap"><table class="m" id="t-set"><caption>Calibration set (Tables 10.2 &amp; 10.3)</caption>
+          <thead><tr><th>Member</th><th>Slot</th><th>V<sub>U</sub> (mL)</th><th>V<sub>S</sub> (mL)</th><th>V<sub>T</sub> (mL)</th><th>F⁻ elution (min)</th><th>Peak area (µS·min)</th></tr></thead><tbody></tbody></table>
+          <div class="toolbar">
+            <button class="btn" id="b-copy" type="button">Copy data.js lines</button>
+            <button class="btn" id="b-reset" type="button">Reset to data.js</button>
+            <span class="st" id="save-state"></span>
+          </div>
+          <p class="note">True [F⁻] for unknown #6 (ask <b>after</b> parts 1–8): <input id="in-true" inputmode="decimal" placeholder="ppm" style="width:110px;font-family:var(--mono);padding:4px 6px;border:1px solid #d9b400;background:#fffbe0;text-align:right"> ppm</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 CALIBRATION -->
+    <section id="cal" data-accent="violet">
+      <div class="sec-head"><span class="idx">04</span><h2>Calibration</h2>
+        <p>Computed live from the metrics above. The fit appears once all four peak areas are in. Nothing on this page is synthetic.</p></div>
+      <div class="grid2">
+        <div>
+          <div class="tbl-wrap"><table class="m" id="t-xy"><caption>Table 10.4 · calibration coordinates</caption>
+            <thead><tr><th></th><th>$X = [S]\,V_S/V_U$ (ppm)</th><th></th><th>$Y = I\,V_T/V_U$ (µS·min)</th></tr></thead><tbody></tbody></table></div>
+          <div class="panel" style="margin-top:16px">
+            <div class="result" id="result"></div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <p style="margin:0 0 6px"><b>Key relations</b></p>
+            <p style="margin:0">$$[S]=\frac{m_{\text{NaF}}}{V_{\text{stock}}}\cdot\frac{M_{\text{F}}}{M_{\text{NaF}}}\cdot\frac{1}{100}$$
+            $$Y = m\,X + b \;\;\Rightarrow\;\; 0 = m\,X + b \;\;\Rightarrow\;\; [X_U]=\left|-\frac{b}{m}\right|$$
+            $$\%E_r=\frac{[X_U]_{\text{exp}}-[X_U]_{\text{true}}}{[X_U]_{\text{true}}}\times100$$</p>
+          </div>
+        </div>
+        <div>
+          <svg class="plot" id="plot" viewBox="0 0 640 440" role="img" aria-label="Standard addition calibration curve"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 DEVIATIONS -->
+    <section id="dev" data-accent="ares">
+      <div class="sec-head"><span class="idx">05</span><h2>Deviations &amp; notes</h2><p>Use these in the worksheet part 9 discussion.</p></div>
+      <div class="panel"><ul id="devs" style="margin:0;padding-left:20px"></ul></div>
+    </section>
+  </main>
+
+  <footer><div class="wrap">CHEM 181 Lab Hub · Lab 10 · values from <code>data.js</code> (+ browser-local entries for the printout values)</div></footer>
+
+  <script src="../../assets/js/labs.js"></script>
+  <script src="data.js"></script>
+  <script src="../../assets/vendor/katex/katex.min.js"></script>
+  <script src="../../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="lab10.js"></script>
+</body>
+</html>

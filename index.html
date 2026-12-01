@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CHEM 181 · Lab Hub</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="icon" href="assets/img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/labs.css">
+</head>
+<body id="top">
+  <nav class="topnav" aria-label="Site">
+    <div class="wrap topnav-row">
+      <a class="home-btn" href="index.html" aria-current="page"><span aria-hidden="true">⌂</span> Home</a>
+      <span class="topnav-links">
+        <a href="#labs">Labs</a>
+        <a href="https://n-herling-mk1.github.io/Fa_26_CHM_181/" target="_blank" rel="noopener">Study hub ↗</a>
+      </span>
+      <a class="topnav-repo" id="repo-link" href="#" target="_blank" rel="noopener">Repo ↗</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <img class="emblem" src="assets/img/icon-512.png" alt="" width="124" height="124">
+      <div>
+        <p class="kicker">CHEM 181 // Quantitative Chemistry Lab // Fall 2026</p>
+        <h1>Lab Hub</h1>
+        <p class="lede">One page per lab: the documents, a flow chart for each session, every value measured at the bench, and the data work-up. Course-issued documents (manual, worksheets) are kept in <code>private/</code>, which is git-ignored. They open when the site runs from your local copy and are not published to GitHub Pages.</p>
+        <p class="readout" id="readout" aria-live="polite">Loading lab registry…</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="labs">
+      <div class="sec-head"><span class="idx">01</span><h2>Labs</h2><p>Click a card to open the lab page.</p></div>
+      <div class="cards" id="cards"></div>
+    </section>
+  </main>
+
+  <footer><div class="wrap">CHEM 181 Lab Hub · plain HTML/CSS/JS, no build step · works from <code>file://</code> or GitHub Pages</div></footer>
+
+  <script src="assets/js/labs.js"></script>
+  <script>
+  (function () {
+    const repo = "https://github.com/" + window.REPO;
+    document.getElementById("repo-link").href = repo;
+    const box = document.getElementById("cards");
+    const ro = document.getElementById("readout");
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    let pending = window.LABS.length, done = 0;
+    const tick = () => { ro.textContent = `Labs: ${window.LABS.length} · status loaded ${done}/${window.LABS.length}`; };
+    tick();
+    window.LABS.forEach(L => {
+      const a = document.createElement("div");
+      a.className = "card";
+      a.innerHTML = `
+        <span class="tag">Lab ${L.num} · Unknown ${esc(L.unknown)}</span>
+        <span class="title">${esc(L.title)}</span>
+        <span class="meta">${esc(L.sessions)}</span>
+        <span class="chips">${L.chips.map(c => `<span>${esc(c)}</span>`).join("")}</span>
+        <span class="meta" data-status>status: loading…</span>
+        <a class="go" href="${esc(L.href)}">Open lab →</a>`;
+      box.appendChild(a);
+      // pull the lab's data.js to show how far the work-up is
+      const s = document.createElement("script");
+      s.src = L.dataScript;
+      s.onload = () => {
+        const D = window.LAB_DATA && window.LAB_DATA[L.id];
+        const st = a.querySelector("[data-status]");
+        if (D) {
+          const areas = D.set.filter(m => m.peakArea !== null).length;
+          st.innerHTML = `week 1: <span class="st ok">recorded</span> · IC peak areas: <span class="st ${areas === 4 ? "ok" : "pend"}">${areas}/4</span>`;
+        } else st.textContent = "status: data.js has no entry";
+        done++; tick();
+      };
+      s.onerror = () => { a.querySelector("[data-status]").textContent = "status: data.js not found"; done++; tick(); };
+      document.body.appendChild(s);
+    });
+  })();
+  </script>
+</body>
+</html>
